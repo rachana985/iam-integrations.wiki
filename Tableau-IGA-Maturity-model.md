@@ -17,7 +17,7 @@ FROM (
                 FROM spt_identity_request_item iri
                 JOIN spt_identity_request ir 
                     ON ir.id = iri.identity_request_id
-                WHERE ir.type IN ('AccessRequest','RoleAssignment')
+                WHERE ir.type IN ('AccessRequest','AccountsRequest')
                   AND iri.application IS NOT NULL
             ) THEN 'L4 - Access Request'
 
@@ -27,7 +27,7 @@ FROM (
                 FROM spt_identity_request_item iri
                 JOIN spt_identity_request ir 
                     ON ir.id = iri.identity_request_id
-                WHERE ir.type = 'LifecycleEvent'
+                WHERE ir.type = 'Lifecycle'
                   AND iri.application IS NOT NULL
             ) THEN 'L3 - Lifecycle'
 
