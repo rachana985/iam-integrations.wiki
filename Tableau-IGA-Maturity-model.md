@@ -33,12 +33,14 @@ FROM (
 
             -- L2: Included in certifications
             WHEN ab.id IN (
-                SELECT DISTINCT ci.application 
+                SELECT DISTINCT ci.exception_application 
                 FROM spt_certification_item ci
+                JOIN spt_certification_entity ce 
+                    ON ce.id = ci.certification_entity_id
                 JOIN spt_certification c 
-                    ON c.id = ci.certification_id
+                    ON c.id = ce.certification_id
                 WHERE c.phase = 'End'
-                  AND ci.application IS NOT NULL
+                  AND ci.exception_application IS NOT NULL
             ) THEN 'L2 - Governance'
 
             -- L1: Successfully aggregated AND identities correlated
