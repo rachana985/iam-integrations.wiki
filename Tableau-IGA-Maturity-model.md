@@ -43,20 +43,12 @@ FROM (
                   AND ci.exception_application IS NOT NULL
             ) THEN 'L2 - Governance'
 
-            -- L1: Successfully aggregated AND identities correlated
+            -- L1: Has correlated identities (aggregation implicit)
             WHEN ab.id IN (
-                SELECT DISTINCT t.target_id 
-                FROM spt_task_result t
-                WHERE t.type = 'AccountAggregation'
-                  AND t.completion_status = 'Success'
-                  AND t.target_id IS NOT NULL
-            )
-            AND ab.id IN (
                 SELECT DISTINCT l.application
                 FROM spt_link l
                 WHERE l.identity_id IS NOT NULL
-            )
-            THEN 'L1 - Visibility'
+            ) THEN 'L1 - Visibility'
 
             ELSE 'L0 - Not Mature'
         END AS maturity_level
