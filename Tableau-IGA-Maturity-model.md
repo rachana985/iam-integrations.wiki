@@ -1,5 +1,8 @@
---
-`SELECT 
+
+# SailPoint Application Maturity Query
+
+```sql
+SELECT 
     maturity_level,
     COUNT(*) AS app_count,
     (SELECT COUNT(*) FROM spt_application 
@@ -58,4 +61,5 @@ FROM (
     FROM spt_application ab
     WHERE ab.authoritative = 0 OR ab.authoritative IS NULL
 ) t
-GROUP BY maturity_level`
+GROUP BY maturity_level
+```
