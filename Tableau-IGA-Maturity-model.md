@@ -7,32 +7,51 @@ FROM (
     SELECT 
         ab.id,
         CASE 
-            WHEN ab.id IN (SELECT DISTINCT iri.application 
-                           FROM spt_identity_request_item iri
-                           JOIN spt_identity_request ir 
-                             ON ir.id = iri.identity_request_id
-                           WHERE ir.type IN ('AccessRequest','RoleAssignment'))
-                 THEN 'L4 - Access Request'
-            WHEN ab.id IN (SELECT DISTINCT pp.application 
-                           FROM spt_provisioning_plan pp
-                           JOIN spt_workflow_case wc 
-                             ON wc.id = pp.workflow_case_id
-                           WHERE wc.launcher IN ('Joiner','Mover','Leaver','LifecycleEvent'))
-                 THEN 'L3 - Lifecycle'
-            WHEN ab.id IN (SELECT DISTINCT ci.application 
-                           FROM spt_certification_item ci
-                           JOIN spt_certification c 
-                             ON c.id = ci.certification_id
-                           WHERE c.phase = 'End')
-                 THEN 'L2 - Governance'
-            WHEN ab.id IN (SELECT DISTINCT l.application 
-                           FROM spt_link l
-                           JOIN spt_task_result t 
-                             ON t.target_id = l.application
-                           WHERE t.completion_status = 'Success'
-                             AND t.type = 'AccountAggregation'
-                             AND l.identity_id IS NOT NULL)
-                 THEN 'L1 - Visibility'
+            -- L4: Self-service access request
+            WHEN ab.id IN (
+                SELECT DISTINCT iri.application 
+                FROM spt_identity_request_item iri
+                JOIN spt_identity_request ir 
+                    ON ir.id = iri.identity_request_id
+                WHERE ir.type IN ('AccessRequest','RoleAssignment')
+                  AND iri.application IS NOT NULL
+            ) THEN 'L4 - Access Request'
+
+            -- L3: Lifecycle (JML)
+            WHEN ab.id IN (
+                SELECT DISTINCT iri.application 
+                FROM spt_identity_request_item iri
+                JOIN spt_identity_request ir 
+                    ON ir.id = iri.identity_request_id
+                WHERE ir.type = 'LifecycleEvent'
+                  AND iri.application IS NOT NULL
+            ) THEN 'L3 - Lifecycle'
+
+            -- L2: Included in certifications
+            WHEN ab.id IN (
+                SELECT DISTINCT ci.application 
+                FROM spt_certification_item ci
+                JOIN spt_certification c 
+                    ON c.id = ci.certification_id
+                WHERE c.phase = 'End'
+                  AND ci.application IS NOT NULL
+            ) THEN 'L2 - Governance'
+
+            -- L1: Successfully aggregated AND identities correlated
+            WHEN ab.id IN (
+                SELECT DISTINCT t.target_id 
+                FROM spt_task_result t
+                WHERE t.type = 'AccountAggregation'
+                  AND t.completion_status = 'Success'
+                  AND t.target_id IS NOT NULL
+            )
+            AND ab.id IN (
+                SELECT DISTINCT l.application
+                FROM spt_link l
+                WHERE l.identity_id IS NOT NULL
+            )
+            THEN 'L1 - Visibility'
+
             ELSE 'L0 - Not Mature'
         END AS maturity_level
     FROM spt_application ab
