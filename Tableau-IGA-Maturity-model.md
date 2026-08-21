@@ -1,3 +1,4 @@
+--
 `SELECT 
     maturity_level,
     COUNT(*) AS app_count,
