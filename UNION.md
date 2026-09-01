@@ -16,28 +16,6 @@
 
 ## 🧾 SQL Query
 
-```sql
-# 🔐 Unified IAM Metrics Query
-
-> Single MySQL query combining **Application Maturity**, **Access Requests**, and **Access Revocations** into one Tableau data source using `UNION ALL`.
-
----
-
-## 📊 Output Columns
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `metric_type` | String | `Maturity` \| `Request` \| `Revocation` |
-| `record_id` | String | Unique ID of the record |
-| `application_name` | String | App name (populated for Maturity only) |
-| `event_date` | Date | Date of the event |
-| `event_year` | Integer | Year of the event |
-| `year_quarter` | String | Formatted as `YYYY-Qx` |
-| `category` | String | Maturity level, request type, or status |
-
----
-
-## 🧾 SQL Query
 
 ```sql
 SELECT * FROM (
