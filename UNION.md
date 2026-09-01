@@ -1,0 +1,74 @@
+-- ============================================
+-- UNIFIED IAM DATA SOURCE
+-- Combines: Maturity + Requests + Revocations
+-- ============================================
+
+-- PART 1: APPLICATION MATURITY
+SELECT 
+    'Maturity' AS metric_type,
+    ab.id AS record_id,
+    ab.name AS application_name,
+    FROM_UNIXTIME(ab.created/1000) AS event_date,
+    YEAR(FROM_UNIXTIME(ab.created/1000)) AS event_year,
+    CONCAT(YEAR(FROM_UNIXTIME(ab.created/1000)), '-Q',
+           QUARTER(FROM_UNIXTIME(ab.created/1000))) AS year_quarter,
+    CASE 
+        WHEN ab.name IN (
+            SELECT DISTINCT iri.application 
+            FROM spt_identity_request_item iri
+            JOIN spt_identity_request ir ON ir.id = iri.identity_request_id
+            WHERE ir.type IN ('AccessRequest','AccountsRequest')
+        ) THEN 'L4 - Access Request'
+        WHEN ab.name IN (
+            SELECT DISTINCT iri.application 
+            FROM spt_identity_request_item iri
+            JOIN spt_identity_request ir ON ir.id = iri.identity_request_id
+            WHERE ir.type = 'Lifecycle'
+        ) THEN 'L3 - Lifecycle'
+        WHEN ab.name IN (
+            SELECT DISTINCT ci.exception_application 
+            FROM spt_certification_item ci
+            JOIN spt_certification_entity ce ON ce.id = ci.certification_entity_id
+            JOIN spt_certification c ON c.id = ce.certification_id
+            WHERE c.phase = 'End'
+        ) THEN 'L2 - Governance'
+        WHEN ab.id IN (
+            SELECT DISTINCT l.application FROM spt_link l WHERE l.identity_id IS NOT NULL
+        ) THEN 'L1 - Visibility'
+        ELSE 'L0 - Not Mature'
+    END AS category
+FROM spt_application ab
+WHERE ab.authoritative = 0 OR ab.authoritative IS NULL
+
+UNION ALL
+
+-- PART 2: ACCESS REQUESTS
+SELECT 
+    'Request' AS metric_type,
+    ir.id AS record_id,
+    iri.application AS application_name,
+    FROM_UNIXTIME(ir.created/1000) AS event_date,
+    YEAR(FROM_UNIXTIME(ir.created/1000)) AS event_year,
+    CONCAT(YEAR(FROM_UNIXTIME(ir.created/1000)), '-Q',
+           QUARTER(FROM_UNIXTIME(ir.created/1000))) AS year_quarter,
+    ir.type AS category
+FROM spt_identity_request ir
+LEFT JOIN spt_identity_request_item iri ON ir.id = iri.identity_request_id
+WHERE ir.type IN ('AccessRequest','AccountsRequest')
+  AND ir.created IS NOT NULL
+
+UNION ALL
+
+-- PART 3: ACCESS REVOCATIONS
+SELECT 
+    'Revocation' AS metric_type,
+    ca.id AS record_id,
+    NULL AS application_name,
+    FROM_UNIXTIME(ca.created/1000) AS event_date,
+    YEAR(FROM_UNIXTIME(ca.created/1000)) AS event_year,
+    CONCAT(YEAR(FROM_UNIXTIME(ca.created/1000)), '-Q',
+           QUARTER(FROM_UNIXTIME(ca.created/1000))) AS year_quarter,
+    ca.status AS category
+FROM spt_certification_action ca
+WHERE ca.status = 'Remediated'
+  AND ca.created IS NOT NULL;
