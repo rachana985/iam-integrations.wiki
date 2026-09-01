@@ -1,3 +1,22 @@
+# Unified IAM Metrics Query
+
+> Single MySQL query combining **Application Maturity**, **Access Requests**, and **Access Revocations** into one Tableau data source using `UNION ALL`.
+
+## 📊 Output Columns
+
+| Column | Description |
+|--------|-------------|
+| `metric_type` | `Maturity` \| `Request` \| `Revocation` |
+| `record_id` | Unique ID of the record |
+| `application_name` | App involved (NULL for revocations) |
+| `event_date` | Date of the event |
+| `event_year` | Year of the event |
+| `year_quarter` | Formatted as `YYYY-Qx` |
+| `category` | Maturity level, request type, or status |
+
+## 🧾 SQL Query
+
+```sql
 -- ============================================
 -- UNIFIED IAM DATA SOURCE
 -- Combines: Maturity + Requests + Revocations
@@ -72,3 +91,12 @@ SELECT
 FROM spt_certification_action ca
 WHERE ca.status = 'Remediated'
   AND ca.created IS NOT NULL;
+```
+
+## ✅ Usage in Tableau
+
+1. Connect to MySQL
+2. Drag **New Custom SQL** into canvas
+3. Paste the query above
+4. Name it: `IAM Metrics`
+5. Filter each worksheet by `metric_type` (`Maturity`, `Request`, or `Revocation`)
