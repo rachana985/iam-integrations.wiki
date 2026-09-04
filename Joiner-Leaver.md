@@ -1,4 +1,4 @@
- ```sql
+
 ```sql
 SELECT * FROM (
 
@@ -98,5 +98,5 @@ WHERE pt.source = 'RapidSetup'
 GROUP BY pt.name
 
 ) AS iam_metrics
-```
+
 ```
