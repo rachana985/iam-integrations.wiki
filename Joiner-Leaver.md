@@ -1,4 +1,5 @@
  ```sql
+```sql
 SELECT * FROM (
 
 SELECT 
@@ -68,31 +69,34 @@ UNION ALL
 
 SELECT 
     'Joiner' AS metric_type,
-    pt.id AS record_id,
-    CAST(NULL AS CHAR) AS application_name,
-    FROM_UNIXTIME(pt.created/1000) AS event_date,
-    YEAR(FROM_UNIXTIME(pt.created/1000)) AS event_year,
-    CONCAT(YEAR(FROM_UNIXTIME(pt.created/1000)), '-Q', QUARTER(FROM_UNIXTIME(pt.created/1000))) AS year_quarter,
-    pt.operation AS category
+    MIN(pt.id) AS record_id,
+    pt.name AS application_name,
+    FROM_UNIXTIME(MIN(pt.created)/1000) AS event_date,
+    YEAR(FROM_UNIXTIME(MIN(pt.created)/1000)) AS event_year,
+    CONCAT(YEAR(FROM_UNIXTIME(MIN(pt.created)/1000)), '-Q', QUARTER(FROM_UNIXTIME(MIN(pt.created)/1000))) AS year_quarter,
+    'Create' AS category
 FROM spt_provisioning_transaction pt
 WHERE pt.source = 'RapidSetup'
   AND pt.operation = 'Create'
   AND pt.created IS NOT NULL
+GROUP BY pt.name
 
 UNION ALL
 
 SELECT 
     'Leaver' AS metric_type,
-    pt.id AS record_id,
-    CAST(NULL AS CHAR) AS application_name,
-    FROM_UNIXTIME(pt.created/1000) AS event_date,
-    YEAR(FROM_UNIXTIME(pt.created/1000)) AS event_year,
-    CONCAT(YEAR(FROM_UNIXTIME(pt.created/1000)), '-Q', QUARTER(FROM_UNIXTIME(pt.created/1000))) AS year_quarter,
-    pt.operation AS category
+    MIN(pt.id) AS record_id,
+    pt.name AS application_name,
+    FROM_UNIXTIME(MIN(pt.created)/1000) AS event_date,
+    YEAR(FROM_UNIXTIME(MIN(pt.created)/1000)) AS event_year,
+    CONCAT(YEAR(FROM_UNIXTIME(MIN(pt.created)/1000)), '-Q', QUARTER(FROM_UNIXTIME(MIN(pt.created)/1000))) AS year_quarter,
+    'Disable/Delete' AS category
 FROM spt_provisioning_transaction pt
 WHERE pt.source = 'RapidSetup'
   AND pt.operation IN ('Disable','Delete')
   AND pt.created IS NOT NULL
+GROUP BY pt.name
 
 ) AS iam_metrics
+```
 ```
