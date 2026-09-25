@@ -346,7 +346,506 @@
                     <entry key="Content-Type" value="application/json"/>
                     <entry key="Accept" value="application/json"/>
                   </Map>
-                </value
+                </value>
+              </entry>
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormat" value="raw"/>
+                    <entry key="jsonBody" value='{"status":"Enabled"}'/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="successCodes">
+                <value>
+                  <List>
+                    <String>200</String>
+                    <String>204</String>
+                  </List>
+                </value>
+              </entry>
+            </Map>
+            
+            <!-- ========== DISABLE ACCOUNT ========== -->
+            <Map>
+              <entry key="operationType" value="Disable Account"/>
+              <entry key="uniqueNameForOperation" value="Disable User"/>
+              <entry key="sequenceNumberForEndpoint" value="9"/>
+              <entry key="contextUrl" value="/saas/public/core/v3/users/$plan.nativeIdentity$"/>
+              <entry key="httpMethodType" value="PATCH"/>
+              <entry key="header">
+                <value>
+                  <Map>
+                    <entry key="INFA-SESSION-ID" value="$application.sessionId$"/>
+                    <entry key="Content-Type" value="application/json"/>
+                    <entry key="Accept" value="application/json"/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormat" value="raw"/>
+                    <entry key="jsonBody" value='{"status":"Disabled"}'/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="successCodes">
+                <value>
+                  <List>
+                    <String>200</String>
+                    <String>204</String>
+                  </List>
+                </value>
+              </entry>
+            </Map>
+            
+            <!-- ========== ADD ENTITLEMENT (Role) ========== -->
+            <Map>
+              <entry key="operationType" value="Add Entitlement"/>
+              <entry key="uniqueNameForOperation" value="Assign Role"/>
+              <entry key="sequenceNumberForEndpoint" value="10"/>
+              <entry key="contextUrl" value="/saas/public/core/v3/users/$plan.nativeIdentity$/roles"/>
+              <entry key="httpMethodType" value="POST"/>
+              <entry key="header">
+                <value>
+                  <Map>
+                    <entry key="INFA-SESSION-ID" value="$application.sessionId$"/>
+                    <entry key="Content-Type" value="application/json"/>
+                    <entry key="Accept" value="application/json"/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormat" value="raw"/>
+                    <entry key="jsonBody" value='{"roles":[{"roleName":"$plan.roles$"}]}'/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="successCodes">
+                <value>
+                  <List>
+                    <String>200</String>
+                    <String>201</String>
+                    <String>204</String>
+                  </List>
+                </value>
+              </entry>
+            </Map>
+            
+            <!-- ========== REMOVE ENTITLEMENT (Role) ========== -->
+            <Map>
+              <entry key="operationType" value="Remove Entitlement"/>
+              <entry key="uniqueNameForOperation" value="Remove Role"/>
+              <entry key="sequenceNumberForEndpoint" value="11"/>
+              <entry key="contextUrl" value="/saas/public/core/v3/users/$plan.nativeIdentity$/roles"/>
+              <entry key="httpMethodType" value="DELETE"/>
+              <entry key="header">
+                <value>
+                  <Map>
+                    <entry key="INFA-SESSION-ID" value="$application.sessionId$"/>
+                    <entry key="Content-Type" value="application/json"/>
+                    <entry key="Accept" value="application/json"/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormat" value="raw"/>
+                    <entry key="jsonBody" value='{"roles":[{"roleName":"$plan.roles$"}]}'/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="successCodes">
+                <value>
+                  <List>
+                    <String>200</String>
+                    <String>204</String>
+                  </List>
+                </value>
+              </entry>
+            </Map>
+            
+            <!-- ========== ADD GROUP MEMBERSHIP ========== -->
+            <Map>
+              <entry key="operationType" value="Add Group"/>
+              <entry key="uniqueNameForOperation" value="Add User to Group"/>
+              <entry key="sequenceNumberForEndpoint" value="12"/>
+              <entry key="contextUrl" value="/saas/public/core/v3/users/$plan.nativeIdentity$/groups"/>
+              <entry key="httpMethodType" value="POST"/>
+              <entry key="header">
+                <value>
+                  <Map>
+                    <entry key="INFA-SESSION-ID" value="$application.sessionId$"/>
+                    <entry key="Content-Type" value="application/json"/>
+                    <entry key="Accept" value="application/json"/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormat" value="raw"/>
+                    <entry key="jsonBody" value='{"groups":[{"groupName":"$plan.groups$"}]}'/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="successCodes">
+                <value>
+                  <List>
+                    <String>200</String>
+                    <String>201</String>
+                    <String>204</String>
+                  </List>
+                </value>
+              </entry>
+            </Map>
+            
+            <!-- ========== REMOVE GROUP MEMBERSHIP ========== -->
+            <Map>
+              <entry key="operationType" value="Remove Group"/>
+              <entry key="uniqueNameForOperation" value="Remove User from Group"/>
+              <entry key="sequenceNumberForEndpoint" value="13"/>
+              <entry key="contextUrl" value="/saas/public/core/v3/users/$plan.nativeIdentity$/groups"/>
+              <entry key="httpMethodType" value="DELETE"/>
+              <entry key="header">
+                <value>
+                  <Map>
+                    <entry key="INFA-SESSION-ID" value="$application.sessionId$"/>
+                    <entry key="Content-Type" value="application/json"/>
+                    <entry key="Accept" value="application/json"/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormat" value="raw"/>
+                    <entry key="jsonBody" value='{"groups":[{"groupName":"$plan.groups$"}]}'/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="successCodes">
+                <value>
+                  <List>
+                    <String>200</String>
+                    <String>204</String>
+                  </List>
+                </value>
+              </entry>
+            </Map>
+            
+            <!-- ========== CHANGE PASSWORD ========== -->
+            <Map>
+              <entry key="operationType" value="Set Password"/>
+              <entry key="uniqueNameForOperation" value="Reset Password"/>
+              <entry key="sequenceNumberForEndpoint" value="14"/>
+              <entry key="contextUrl" value="/saas/public/core/v3/users/$plan.nativeIdentity$/password"/>
+              <entry key="httpMethodType" value="POST"/>
+              <entry key="header">
+                <value>
+                  <Map>
+                    <entry key="INFA-SESSION-ID" value="$application.sessionId$"/>
+                    <entry key="Content-Type" value="application/json"/>
+                    <entry key="Accept" value="application/json"/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="body">
+                <value>
+                  <Map>
+                    <entry key="bodyFormat" value="raw"/>
+                    <entry key="jsonBody" value='{"newPassword":"$plan.password$"}'/>
+                  </Map>
+                </value>
+              </entry>
+              <entry key="successCodes">
+                <value>
+                  <List>
+                    <String>200</String>
+                    <String>204</String>
+                  </List>
+                </value>
+              </entry>
+            </Map>
+            
+          </List>
+        </value>
+      </entry>
+    </Map>
+  </Attributes>
+  
+  <!-- ============ ACCOUNT SCHEMA ============ -->
+  <Schemas>
+    <Schema displayAttribute="userName" 
+            identityAttribute="id" 
+            instanceAttribute="" 
+            nativeObjectType="User" 
+            objectType="account">
+      <AttributeDefinition name="id" type="string">
+        <Description>Unique User Identifier</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="userName" type="string">
+        <Description>Username / Login</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="firstName" type="string">
+        <Description>First Name</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="lastName" type="string">
+        <Description>Last Name</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="email" type="string">
+        <Description>Email Address</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="phone" type="string">
+        <Description>Phone Number</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="jobTitle" type="string">
+        <Description>Job Title</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="description" type="string">
+        <Description>User Description</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="status" type="string">
+        <Description>Account Status (Enabled/Disabled)</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="authentication" type="string">
+        <Description>Authentication Type (Native/SAML)</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="maxLoginAttempts" type="int">
+        <Description>Maximum Login Attempts</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="createTime" type="string">
+        <Description>Account Creation Time</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="updateTime" type="string">
+        <Description>Last Updated Time</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="createdBy" type="string">
+        <Description>Created By</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="updatedBy" type="string">
+        <Description>Updated By</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="roles" 
+                           type="string" 
+                           multi="true" 
+                           managed="true" 
+                           entitlement="true" 
+                           schemaObjectType="group">
+        <Description>Assigned Roles</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="groups" 
+                           type="string" 
+                           multi="true" 
+                           managed="true" 
+                           entitlement="true" 
+                           schemaObjectType="userGroup">
+        <Description>Group Memberships</Description>
+      </AttributeDefinition>
+    </Schema>
+    
+    <!-- ============ GROUP/ROLE SCHEMA ============ -->
+    <Schema aggregationType="group" 
+            displayAttribute="roleName" 
+            identityAttribute="id" 
+            instanceAttribute="" 
+            nativeObjectType="Role" 
+            objectType="group">
+      <AttributeDefinition name="id" type="string">
+        <Description>Role Unique Identifier</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="roleName" type="string">
+        <Description>Role Name</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="description" type="string">
+        <Description>Role Description</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="status" type="string">
+        <Description>Role Status</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="createTime" type="string">
+        <Description>Role Creation Time</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="updateTime" type="string">
+        <Description>Role Update Time</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="createdBy" type="string">
+        <Description>Created By</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="updatedBy" type="string">
+        <Description>Updated By</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="privileges" 
+                           type="string" 
+                           multi="true">
+        <Description>Role Privileges</Description>
+      </AttributeDefinition>
+    </Schema>
+    
+    <!-- ============ USER GROUP SCHEMA ============ -->
+    <Schema aggregationType="group" 
+            displayAttribute="groupName" 
+            identityAttribute="id" 
+            instanceAttribute="" 
+            nativeObjectType="userGroup" 
+            objectType="userGroup">
+      <AttributeDefinition name="id" type="string">
+        <Description>Group Unique Identifier</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="groupName" type="string">
+        <Description>Group Name</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="description" type="string">
+        <Description>Group Description</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="createTime" type="string">
+        <Description>Group Creation Time</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="updateTime" type="string">
+        <Description>Group Update Time</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="createdBy" type="string">
+        <Description>Created By</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="updatedBy" type="string">
+        <Description>Updated By</Description>
+      </AttributeDefinition>
+      <AttributeDefinition name="roles" 
+                           type="string" 
+                           multi="true">
+        <Description>Roles assigned to Group</Description>
+      </AttributeDefinition>
+    </Schema>
+  </Schemas>
+  
+  <!-- ============ CORRELATION CONFIG ============ -->
+  <CorrelationConfig>
+    <CorrelationConfig name="Informatica Correlation">
+      <AttributeAssignments>
+        <AttributeAssignment>
+          <ApplicationAttribute name="email"/>
+          <IdentityAttribute name="email"/>
+        </AttributeAssignment>
+        <AttributeAssignment>
+          <ApplicationAttribute name="userName"/>
+          <IdentityAttribute name="name"/>
+        </AttributeAssignment>
+      </AttributeAssignments>
+    </CorrelationConfig>
+  </CorrelationConfig>
+  
+  <!-- ============ PROVISIONING FORM ============ -->
+  <ProvisioningForms>
+    <Form name="Informatica Create Account Form" objectType="account" type="Create">
+      <Attributes>
+        <Map>
+          <entry key="pageTitle" value="Informatica Account Creation"/>
+        </Map>
+      </Attributes>
+      <Section name="Account Information">
+        <Field displayName="Username" 
+               name="userName" 
+               required="true" 
+               type="string">
+          <Script>
+            <Source>
+              return identity.getName();
+            </Source>
+          </Script>
+        </Field>
+        <Field displayName="First Name" 
+               name="firstName" 
+               required="true" 
+               type="string">
+          <Script>
+            <Source>
+              return identity.getFirstname();
+            </Source>
+          </Script>
+        </Field>
+        <Field displayName="Last Name" 
+               name="lastName" 
+               required="true" 
+               type="string">
+          <Script>
+            <Source>
+              return identity.getLastname();
+            </Source>
+          </Script>
+        </Field>
+        <Field displayName="Email" 
+               name="email" 
+               required="true" 
+               type="string">
+          <Script>
+            <Source>
+              return identity.getEmail();
+            </Source>
+          </Script>
+        </Field>
+        <Field displayName="Phone" 
+               name="phone" 
+               type="string">
+          <Script>
+            <Source>
+              return identity.getAttribute("phone");
+            </Source>
+          </Script>
+        </Field>
+        <Field displayName="Job Title" 
+               name="jobTitle" 
+               type="string">
+          <Script>
+            <Source>
+              return identity.getAttribute("title");
+            </Source>
+          </Script>
+        </Field>
+        <Field displayName="Authentication Type" 
+               name="authentication" 
+               type="string" 
+               value="Native"/>
+        <Field displayName="Password" 
+               name="password" 
+               required="true" 
+               type="secret">
+          <Script>
+            <Source>
+              import sailpoint.api.PasswordGenerator;
+              PasswordGenerator pg = new PasswordGenerator(context);
+              return pg.generatePassword(identity, application);
+            </Source>
+          </Script>
+        </Field>
+      </Section>
+    </Form>
+  </ProvisioningForms>
+  
+  <!-- ============ PASSWORD POLICY ============ -->
+  <PasswordPolicies>
+    <PasswordPolicyHolder>
+      <PasswordPolicy>
+        <Attributes>
+          <Map>
+            <entry key="minLength" value="8"/>
+            <entry key="maxLength" value="32"/>
+            <entry key="minAlpha" value="1"/>
+            <entry key="minNumeric" value="1"/>
+            <entry key="minSpecial" value="1"/>
+            <entry key="minUpper" value="1"/>
+            <entry key="minLower" value="1"/>
+            <entry key="passwordExpiration" value="90"/>
+          </Map>
+        </Attributes>
+      </PasswordPolicy>
+    </PasswordPolicyHolder>
+  </PasswordPolicies>
+  
+</Application>
 
 
 ```
