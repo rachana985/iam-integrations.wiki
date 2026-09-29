@@ -95,6 +95,39 @@
             if (Util.isNullOrEmpty(idName)) return null;
             return context.getObjectByName(Identity.class, idName);
         }
+        
+        String resolveGroupName(String groupId, String appName) {
+            if (Util.isNullOrEmpty(groupId)) return null;
+            try {
+                ManagedAttribute ma = ManagedAttributer.get(context, appName, false, "groups", groupId);
+                if (ma != null) {
+                    // Try attribute 'groupName' first, then displayName, then displayableName
+                    Object gn = ma.getAttribute("groupName");
+                    if (gn != null && Util.isNotNullOrEmpty(gn.toString())) return gn.toString();
+                    if (Util.isNotNullOrEmpty(ma.getDisplayName())) return ma.getDisplayName();
+                    if (Util.isNotNullOrEmpty(ma.getDisplayableName())) return ma.getDisplayableName();
+                }
+                log.warn("Could not resolve groupName for groupId: " + groupId + " (returning ID as fallback)");
+            } catch (Exception e) {
+                log.error("Error resolving groupName for groupId '" + groupId + "': " + e.getMessage());
+            }
+            return groupId; // fallback to ID if lookup fails
+        }
+
+        /**
+         * Resolves a list of groupIds to their corresponding groupNames.
+         */
+        List resolveGroupNames(List groupIds, String appName) {
+            List names = new ArrayList();
+            if (groupIds == null) return names;
+            for (Object gid : groupIds) {
+                String name = resolveGroupName(gid.toString(), appName);
+                if (Util.isNotNullOrEmpty(name)) names.add(name);
+            }
+            return names;
+        }
+
+
 
         // ==========================================================
         // ---------- Locate AccountRequest ----------
@@ -194,10 +227,13 @@
                     }
                 }
             }
+            // Resolve groupIds -> groupNames
+            List targetGroupNames = resolveGroupNames(targetGroupIds, appName);
+            log.debug("Resolved group names for MODIFY: " + targetGroupNames);
 
-            if (!targetGroups.isEmpty()) {
+            if (!targetGroupNames.isEmpty()) {
                 JSONObject json = new JSONObject();
-                json.put("groups", toJsonArray(targetGroups));
+                json.put("groups", toJsonArray(targetGroupNames));
                 body = json.toString();
             } else {
                 log.warn("MODIFY called but no matching groups found for URL: " + url);
