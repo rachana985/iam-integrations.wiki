@@ -1,0 +1,1 @@
+[AWS IAM & IAM Identity Center Architecture Standards, Governance, and Operations.md](https://github.com/user-attachments/files/34346572/AWS.IAM.IAM.Identity.Center.Architecture.Standards.Governance.and.Operations.md)
