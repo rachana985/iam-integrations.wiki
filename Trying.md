@@ -1,3 +1,4 @@
+```sql
 WITH acct AS (
     SELECT l.display_name AS service_account,
            l.native_identity,
@@ -10,7 +11,7 @@ WITH acct AS (
 ),
 acct_cn AS (
     SELECT service_account, native_identity, ext_attr_value,
-           TRIM(SUBSTRING(ext_attr_value, LENGTH('<prefix>') + 1)) AS group_cn   -- <-- ADJUST (no prefix? use TRIM(ext_attr_value))
+           TRIM(SUBSTRING(ext_attr_value, LENGTH('<prefix>') + 1)) AS group_cn   -- ADJUST: no prefix? use TRIM(ext_attr_value)
     FROM acct
 )
 SELECT ac.service_account,
@@ -36,3 +37,4 @@ JOIN identityiq.spt_identity i ON i.id = ie.identity_id
 WHERE ea.name = '<your AD application name>'
   AND i.manager_status = 1
 ORDER BY ac.service_account, dl.value, i.display_name;
+```
