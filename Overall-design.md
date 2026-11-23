@@ -293,3 +293,67 @@ This is the **long-term right solution**. Draft a request to your SailPoint admi
 4. **Should we build the first worksheet together** step-by-step?
 
 Which one shall we tackle next? 🚀
+
+
+SELECT
+    ab.id AS app_id,
+    ab.name AS application_name,
+    FROM_UNIXTIME(ab.created/1000) AS app_created_date,
+    YEAR(FROM_UNIXTIME(ab.created/1000)) AS onboarding_year,
+    QUARTER(FROM_UNIXTIME(ab.created/1000)) AS onboarding_quarter,
+    CASE
+        -- L4: access requests happened OR requests are configured
+        WHEN ab.name IN (
+                SELECT DISTINCT iri.application
+                FROM spt_identity_request_item iri
+                JOIN spt_identity_request ir ON ir.id = iri.identity_request_id
+                WHERE ir.type IN ('AccessRequest','AccountsRequest')
+                  AND iri.application IS NOT NULL
+             )
+          OR (COALESCE(ab.features_string,'') LIKE '%PROVISIONING%'
+              AND EXISTS (SELECT 1 FROM spt_managed_attribute ma
+                          WHERE ma.application = ab.id
+                            AND ma.requestable = 1))
+        THEN 'L4 - Access Request'
+
+        -- L3: lifecycle requests happened OR app is configured in Rapid Setup
+        WHEN ab.name IN (
+                SELECT DISTINCT iri.application
+                FROM spt_identity_request_item iri
+                JOIN spt_identity_request ir ON ir.id = iri.identity_request_id
+                WHERE ir.type = 'Lifecycle'
+                  AND iri.application IS NOT NULL
+             )
+          OR EXISTS (SELECT 1 FROM spt_configuration c
+                     WHERE c.name = 'RapidSetup'
+                       AND c.attributes LIKE CONCAT('%', ab.name, '%'))
+        THEN 'L3 - Lifecycle'
+
+        -- L2: certified in a finished certification OR entitlements are cataloged
+        WHEN ab.name IN (
+                SELECT DISTINCT ci.exception_application
+                FROM spt_certification_item ci
+                JOIN spt_certification_entity ce ON ce.id = ci.certification_entity_id
+                JOIN spt_certification c ON c.id = ce.certification_id
+                WHERE c.phase = 'End'
+                  AND ci.exception_application IS NOT NULL
+             )
+          OR EXISTS (SELECT 1 FROM spt_managed_attribute ma
+                     WHERE ma.application = ab.id)
+        THEN 'L2 - Governance'
+
+        -- L1: accounts are linked to identities OR an aggregation task targets the app
+        WHEN ab.id IN (
+                SELECT DISTINCT l.application
+                FROM spt_link l
+                WHERE l.identity_id IS NOT NULL
+             )
+          OR EXISTS (SELECT 1 FROM spt_task_definition td
+                     WHERE td.type = 'Account Aggregation'
+                       AND td.arguments LIKE CONCAT('%', ab.name, '%'))
+        THEN 'L1 - Visibility'
+
+        ELSE 'L0 - Not Mature'
+    END AS maturity_level
+FROM spt_application ab
+WHERE ab.authoritative = 0 OR ab.authoritative IS NULL;
