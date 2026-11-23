@@ -294,7 +294,7 @@ This is the **long-term right solution**. Draft a request to your SailPoint admi
 
 Which one shall we tackle next? 🚀
 
-
+```sql
 SELECT
     ab.id AS app_id,
     ab.name AS application_name,
@@ -357,3 +357,4 @@ SELECT
     END AS maturity_level
 FROM spt_application ab
 WHERE ab.authoritative = 0 OR ab.authoritative IS NULL;
+```
