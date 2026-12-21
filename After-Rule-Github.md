@@ -1,4 +1,43 @@
 ```java
+//before rule
+import sailpoint.tools.GeneralException;
+import sailpoint.tools.Util;
+
+Map transientValues = application.getAttributeValue("transientValues");
+if (transientValues == null) {
+    throw new GeneralException("transientValues not set; run Get Org Install List first");
+}
+
+List orgList = (List) transientValues.get("orgList");
+Integer idxObj = (Integer) transientValues.get("currentIndex");
+int idx = idxObj != null ? idxObj.intValue() : 0;
+if (orgList == null || idx >= orgList.size()) {
+    throw new GeneralException("No org at index " + idx);
+}
+
+Map org = (Map) orgList.get(idx);
+String orgLogin = (String) org.get("name");
+String token = generateAccessTokenWithId(org.get("id").toString()).replace("\"", "");
+if (Util.isNullOrEmpty(token)) {
+    throw new GeneralException("No token for org " + orgLogin);
+}
+
+// The after rule reads this to record the result against the right org
+transientValues.put("currentOrgLogin", orgLogin);
+application.setAttribute("transientValues", transientValues);
+
+requestEndPoint.setFullUrl("%%GITHUB_BASE_URL%%/api/v3/orgs/" + orgLogin
+    + "/properties/values?per_page=100");
+
+Map headers = requestEndPoint.getHeader();
+headers.put("Authorization", "Bearer " + token);
+headers.put("Accept", "application/vnd.github+json");
+headers.put("X-GitHub-Api-Version", "2022-11-28");
+requestEndPoint.setHeader(headers);
+
+return requestEndPoint;
+
+//after rule
 import sailpoint.tools.GeneralException;
 
 Map transientValues = application.getAttributeValue("transientValues");
