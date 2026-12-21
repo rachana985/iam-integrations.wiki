@@ -1,35 +1,37 @@
 ```java
 import sailpoint.tools.GeneralException;
-import sailpoint.tools.Util;
 
 Map transientValues = application.getAttributeValue("transientValues");
 List orgList = (List) transientValues.get("orgList");
 int idx = ((Integer) transientValues.get("currentIndex")).intValue();
 String orgLogin = (String) transientValues.get("currentOrgLogin");
 
-// A 403/404 comes back as a Map, not a list. Fail this org instead of marking it non-SOX.
+// A 403/404 comes back as a Map, not a list. Fail this org instead of recording empty values.
 if (!(processedResponseObject instanceof List)) {
     throw new GeneralException("Unexpected properties response for " + orgLogin);
 }
 
-boolean sox = false;
+// Collect compliance_framework as a list; accepts a List or a single String value
+List frameworks = new ArrayList();
 for (Object o : (List) processedResponseObject) {
     Map prop = (Map) o;
     if (prop == null || !"compliance_framework".equals(prop.get("property_name"))) continue;
 
     Object v = prop.get("value");
     if (v instanceof List) {
-        sox = ((List) v).contains("SOX");
-    } else {
-        sox = "SOX".equalsIgnoreCase(String.valueOf(v));
+        for (Object f : (List) v) {
+            if (f != null) frameworks.add(f.toString());
+        }
+    } else if (v != null) {
+        frameworks.add(v.toString());
     }
 }
 
-// Accumulate org -> "true"/"false" across the run
-Map soxMap = transientValues.get("orgSoxMap") != null
-    ? (Map) transientValues.get("orgSoxMap") : new HashMap();
-soxMap.put(orgLogin, sox ? "true" : "false");
-transientValues.put("orgSoxMap", soxMap);
+// Accumulate org -> frameworks across the run
+Map frameworkMap = transientValues.get("orgFrameworkMap") != null
+    ? (Map) transientValues.get("orgFrameworkMap") : new HashMap();
+frameworkMap.put(orgLogin, frameworks);
+transientValues.put("orgFrameworkMap", frameworkMap);
 
 // Advance to the next org
 int next = idx + 1;
@@ -40,7 +42,7 @@ application.setAttribute("transientValues", transientValues);
 // Return this org's record
 Map rec = new HashMap();
 rec.put("name", orgLogin);
-rec.put("sox", sox ? "true" : "false");
+rec.put("compliance_framework", frameworks);
 
 List data = new ArrayList();
 data.add(rec);
